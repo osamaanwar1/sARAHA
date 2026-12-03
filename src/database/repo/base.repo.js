@@ -5,8 +5,10 @@ export default (model) => {
 
         // CREATE
         create: async function ({ data, options = {} }) {
-            return await model.create(data, options);
-        },
+            const [createdDoc] = await model.create([data], options);
+            return createdDoc;
+        }
+        ,
 
         insertMany: async function ({ data, options = {} }) {
             return await model.insertMany(data, options);

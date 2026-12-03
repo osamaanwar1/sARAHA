@@ -1,7 +1,12 @@
-import dotenv from 'dotenv';
-import {resolve} from 'path';
-const thePath=resolve(process.cwd(), `.env.${process.env.NODE_ENV}`);
-dotenv.config({path:thePath});
+import dotenv from "dotenv";
+import { resolve } from "path";
+
+const thePath = resolve(
+    process.cwd(),
+    `.env.${process.env.NODE_ENV || "development"}`
+);
+
+dotenv.config({ path: thePath });
 export default {
     port: process.env.PORT || 3000,
     uri: process.env.URI,
@@ -19,4 +24,9 @@ export default {
 
     JWT_ISSUER: process.env.JWT_ISSUER,
     GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+    EMAIL: process.env.EMAIL,
+    EMAIL_PASSWORD: process.env.EMAIL_PASSWORD,
+    OTP_SECRET:process.env.UPSTASH_REDIS_REST_TOKEN,
+    REDIS_URL:process.env.UPSTASH_REDIS_REST_URL
 }
+

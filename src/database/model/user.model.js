@@ -45,12 +45,26 @@ const userSchema= new mongoose.Schema({
         }
     },
 
-    gender: {
-        type: Number,
-        required: function () {
-            return this.provider === providerEnum.system;
-        }
+        gender: {
+            type: Number,
+            enum: Object.values(gender),   // [0, 1]
+            required: [
+                function () {
+                    return this.provider === providerEnum.system;
+                },
+                "Gender is required"
+            ]
+
     },
+    image:{
+        type: String,
+        required: false,
+        default:null
+    }
+    ,isVerified:{
+        type: Boolean,
+        default: false
+    }
 },{
     timestamps: true
     ,strict:true

@@ -10,6 +10,7 @@ import cors from 'cors'
 import * as crypto from "node:crypto";
 
 app.use(cors(),express.json())
+console.log("MAIN ROUTER MOUNTED");
 app.use(mainRouter)
 
 app.use(notFound);

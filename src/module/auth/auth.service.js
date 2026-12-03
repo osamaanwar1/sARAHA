@@ -29,46 +29,47 @@ import { tokenType } from "../../common/enum/tokentype.js";
 
 import { providerEnum } from "../../common/enum/ProviderEnum.js";
 import {role} from "../../common/enum/RoleEnum.js";
+import {sendEmail} from "../../common/utils/sendEmail.js";
+import {createOtp, releaseCooldown,  verifyOtp} from "../../common/security/otp.service.js";
+
 const USER = ur.repo;
 
 
-
 export async function signup(data) {
+    console.log("gender:", data.gender, typeof data.gender, Object.keys(data));
+    const { password, phone, firstName, lastName,gender } = data;
+    const email = data.email.trim().toLowerCase();
 
-    const {
-        email,
-        password,
-        phone,
-        role: userRole,
-        ...remain
-    } = data;
-
-    const emailExists = await USER.findOne({
-        filter: { email }
-    });
+    const emailExists = await USER.findOne({ filter: { email } });
 
     if (emailExists) {
-        exception.ConflictException("Email already exists");
+         exception.ConflictException("Email already exists");
     }
+
     const user = await USER.create({
         data: {
-            ...remain,
-            email,
-            password: await generateHash({
-                plainText: password
-            }),
+            firstName,
+            lastName,
+            email,gender,
+            password: await generateHash({ plainText: password }),
             phone: phone ? encrypt(phone) : undefined,
             role: theRole.role.USER,
-            provider: ProviderEnum.system
+            provider: providerEnum.system
         }
     });
 
-    // حذف كلمة المرور من النتيجة
-    const { password: removedPassword, ...safeData } = user.toObject();
+    try {
+        const code  = await createOtp(user.email);
+        await sendEmail(user.email, 'otp', `Your OTP is ${code}`);
+    } catch (err) {
+        console.error("OTP send failed:", err);
+        // اليوزر اتسجل، ممكن يطلب إعادة إرسال الكود
+    }
+    console.log("data:", data);
 
+    const { password: _pw, ...safeData } = user.toObject();
     return safeData;
 }
-
 
 export async function login(data) {
 
@@ -181,3 +182,32 @@ const  idToken= data.idToken
     });
     console.log("6- User created:", user._id);
         return createLoginCredentials(user);}
+
+
+export async function confirmEmail( email, otp  ) {
+    if (!email || !otp)  exception.BadRequestException("Email and otp are required");
+    const normalized = String(email).trim().toLowerCase();
+
+    await verifyOtp(normalized, otp);
+    await USER.updateOne({
+        filter: { email: normalized },
+        updates: { isVerified: true }
+    });
+
+    return { message: "Email verified successfully" };
+
+}
+export async function resendConfirmOtp(email) {
+    const normalized = String(email).trim().toLowerCase();
+
+    const needsCode = await USER.findOne({ filter: { email: normalized, isVerified: false } });
+    if (needsCode) {
+        const code = await resendOtp(normalized);   // من غير { }
+        sendEmail(normalized, "confirm-email", `Your OTP is ${code}`).catch(async (err) => {
+            console.error("Email failed:", err.message);
+            await releaseCooldown(normalized).catch(console.error);
+        });
+    }
+
+    return { retryAfter: 60 };
+}
