@@ -1,7 +1,7 @@
 
 import configService from "../../config/config.service.js";
 
-import ur from "../../database/repo/user.repo.js";
+import{USER} from "../../database/repo/user.repo.js";
 
 import {
     verifyGoogleToken
@@ -32,7 +32,7 @@ import {role} from "../../common/enum/RoleEnum.js";
 import {sendEmail} from "../../common/utils/sendEmail.js";
 import {createOtp, releaseCooldown,  verifyOtp} from "../../common/security/otp.service.js";
 
-const USER = ur.repo;
+const User = USER.repo
 
 
 export async function signup(data) {
@@ -40,13 +40,13 @@ export async function signup(data) {
     const { password, phone, firstName, lastName,gender } = data;
     const email = data.email.trim().toLowerCase();
 
-    const emailExists = await USER.findOne({ filter: { email } });
+    const emailExists = await User.findOne({ filter: { email } });
 
     if (emailExists) {
          exception.ConflictException("Email already exists");
     }
 
-    const user = await USER.create({
+    const user = await User.create({
         data: {
             firstName,
             lastName,
@@ -75,7 +75,7 @@ export async function login(data) {
 
     const { email, password } = data;
 
-    const user = await USER.findOne({
+    const user = await User.findOne({
         filter: { email }
     });
 
@@ -142,13 +142,13 @@ const  idToken= data.idToken
     if(!payload||!payload.email_verified||!payload.email){
         exception.NotFoundException('something missing')
     }
-    let user = await USER.findOne({filter:{email:payload.email,provider:providerEnum.google}});
+    let user = await User.findOne({filter:{email:payload.email,provider:providerEnum.google}});
     if(user){
         return createLoginCredentials(user);
     }
-    user =await USER.findOne({filter:{email:payload.email,provider:providerEnum.systm}});
+    user =await User.findOne({filter:{email:payload.email,provider:providerEnum.systm}});
     if (user) {
-        user = await USER.findOneAndUpdate({
+        user = await User.findOneAndUpdate({
             filter: { _id: user._id },
             updates: {
                 provider: providerEnum.google,
@@ -189,7 +189,7 @@ export async function confirmEmail( email, otp  ) {
     const normalized = String(email).trim().toLowerCase();
 
     await verifyOtp(normalized, otp);
-    await USER.updateOne({
+    await User.updateOne({
         filter: { email: normalized },
         updates: { isVerified: true }
     });
@@ -200,7 +200,7 @@ export async function confirmEmail( email, otp  ) {
 export async function resendConfirmOtp(email) {
     const normalized = String(email).trim().toLowerCase();
 
-    const needsCode = await USER.findOne({ filter: { email: normalized, isVerified: false } });
+    const needsCode = await User.findOne({ filter: { email: normalized, isVerified: false } });
     if (needsCode) {
         const code = await resendOtp(normalized);   // من غير { }
         sendEmail(normalized, "confirm-email", `Your OTP is ${code}`).catch(async (err) => {

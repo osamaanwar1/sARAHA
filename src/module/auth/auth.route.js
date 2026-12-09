@@ -8,7 +8,7 @@ import {
     signupC,
     validationfn,
     resendConfirmOtpC,
-    verifyOtpC
+    verifyOtpC, uploadProfilePhotoC
 } from "./auth.controller.js";
 
 import { resendOtpDto } from "./auth.dto.js";
@@ -34,7 +34,7 @@ console.log(
 router.post(
     '/uploadProfilePhoto',
     uploadFile('pp'),
-    validateFile
+    validateFile,asyncHandler(uploadProfilePhotoC)
 );
 router.post('/signup',validationfn(signupDto), asyncHandler(signupC));
 router.post('/login',  asyncHandler(loginC));

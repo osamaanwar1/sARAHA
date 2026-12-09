@@ -1,0 +1,10 @@
+import {Router} from "express";
+import {sendAnonymousMessage, viewMessages} from "./message.controller.js";
+import {asyncHandler} from "../../common/utils/asyncHandler.js";
+import {authentication} from "../../common/middleware/authentication.js";
+import {validation} from "../../common/middleware/validation.js";
+import {schema} from "./message.dto.js";
+export const messageRoute = Router();
+messageRoute.post("/send-anonymous",validation(schema),asyncHandler(sendAnonymousMessage));
+messageRoute.post("/send-public",validation(schema), authentication(),asyncHandler(sendAnonymousMessage));
+messageRoute.get("/", authentication(),asyncHandler(viewMessages));
