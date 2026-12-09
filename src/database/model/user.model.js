@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import {gender} from "../../common/enum/genderEnum.js";
 import {role} from "../../common/enum/RoleEnum.js";
-import {providerEnum} from "../../common/enum/providerEnum.js";
+import {providerEnum} from "../../common/enum/ProviderEnum.js";
 const userSchema= new mongoose.Schema({
 
     provider: {
