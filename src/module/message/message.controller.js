@@ -1,4 +1,4 @@
-import {getMessage, sendMessage} from "./message.service.js";
+import {getMessage, sendMessage,uploadProPic} from "./message.service.js";
 import {response} from "../../common/utils/response.js";
 
 export async function sendAnonymousMessage(req, res) {
@@ -12,4 +12,8 @@ export async function viewMessages(req, res) {
     const page=parseInt(req.query.page)
     const messages=await getMessage(id,page,limit);
     response({res,status:200,data:messages,messages:'this is U messages'});
+}
+export async function uploadProfilePic(req, res) {
+    const user=await uploadProPic(req.user?.sub,req.user.file.path)
+    response({res,status:200,data:user,message:"profilePic"});
 }

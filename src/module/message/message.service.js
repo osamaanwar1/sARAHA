@@ -1,5 +1,6 @@
 import {MESSAGE, USER} from "../../database/repo/user.repo.js";
 import * as exception from "../../common/utils/exception.js";
+import fs from "node:fs";
 const User=USER.repo
 const Message=MESSAGE.repo
 export async function sendMessage(content,receiver,sender) {
@@ -18,4 +19,16 @@ export async function getMessage(id,page,limit){
     populate:{path:'sender',select:'fullName email'},
     projection:{ content: 1, sender: 1, createdAt: 1 }});
 
+}
+export async function uploadProPic(userId,image){
+    const user = await User.findById(userId);
+    if (!user) {
+        exception.NotFoundException('user not found');
+    }
+    if (user.image) {
+        fs.unlinkSync(user.image)
+    }
+    const updatedUser=await User.findByIdAndUpdate({id:userId,updates:image,options:{new:true}});
+
+return updatedUser;
 }

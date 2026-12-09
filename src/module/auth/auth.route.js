@@ -8,8 +8,9 @@ import {
     signupC,
     validationfn,
     resendConfirmOtpC,
-    verifyOtpC, uploadProfilePhotoC
+    verifyOtpC
 } from "./auth.controller.js";
+import {uploadProfilePic} from "../message/message.controller.js"
 
 import { resendOtpDto } from "./auth.dto.js";
 import {authenticate} from "../../common/middleware/authorization.js";
@@ -34,7 +35,7 @@ console.log(
 router.post(
     '/uploadProfilePhoto',
     uploadFile('pp'),
-    validateFile,asyncHandler(uploadProfilePhotoC)
+    validateFile,asyncHandler(uploadProfilePic)
 );
 router.post('/signup',validationfn(signupDto), asyncHandler(signupC));
 router.post('/login',  asyncHandler(loginC));
@@ -60,7 +61,4 @@ router.post(
     asyncHandler(resendConfirmOtpC)
 );
 
-console.log("AUTH ROUTER:", router.stack.map(layer => ({
-    path: layer.route?.path,
-    methods: layer.route?.methods
-})));
+;

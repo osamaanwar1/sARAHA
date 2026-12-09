@@ -12,6 +12,8 @@ export default (model) => {
 
         insertMany: async function ({ data, options = {} }) {
             return await model.insertMany(data, options);
+        },insert:async function ({ data, options = {} }) {
+            return await model.insert(data, options);
         },
 
         // READ

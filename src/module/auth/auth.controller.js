@@ -55,10 +55,3 @@ export async function resendConfirmOtpC(req,res,next){
     await resendConfirmOtp(req.body.email)
     response({res,status:200,data:null,message:"resendConfirm ok"})
 }
-export async function uploadProfilePhotoC(req, res) {
-    const file = req.file
-    response({res, status: 200, data: {
-            url: `/uploads/${file.filename}`,
-            filename: file.filename, mimetype: file.mimetype, size: file.size
-        }, message: "uploadProfilePhoto successfully"})
-}
