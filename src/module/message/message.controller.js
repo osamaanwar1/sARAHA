@@ -14,6 +14,7 @@ export async function viewMessages(req, res) {
     response({res,status:200,data:messages,messages:'this is U messages'});
 }
 export async function uploadProfilePic(req, res) {
-    const user=await uploadProPic(req.user?.sub,req.user.file.path)
+    const id= req.user?.id
+    const user=await uploadProPic(id,req.file.path)
     response({res,status:200,data:user,message:"profilePic"});
 }

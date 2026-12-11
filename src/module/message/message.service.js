@@ -21,14 +21,15 @@ export async function getMessage(id,page,limit){
 
 }
 export async function uploadProPic(userId,image){
-    const user = await User.findById(userId);
+    console.log(userId);
+    const user = await User.findById({ id: userId });
     if (!user) {
         exception.NotFoundException('user not found');
     }
     if (user.image) {
         fs.unlinkSync(user.image)
     }
-    const updatedUser=await User.findByIdAndUpdate({id:userId,updates:image,options:{new:true}});
+    const updatedUser=await User.findByIdAndUpdate({id:userId,updates:{image},options:{new:true}});
 
 return updatedUser;
 }

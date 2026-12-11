@@ -40,6 +40,7 @@ export async function validateFile(req, res, next) {
             await fs.rename(file.path, newPath);
 
             file.filename = newName;
+            req.file=file
             file.path = newPath;
         }
 

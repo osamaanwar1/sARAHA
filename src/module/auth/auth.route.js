@@ -34,8 +34,10 @@ console.log(
 // );
 router.post(
     '/uploadProfilePhoto',
+    authentication(),
     uploadFile('pp'),
-    validateFile,asyncHandler(uploadProfilePic)
+    validateFile,
+    asyncHandler(uploadProfilePic)
 );
 router.post('/signup',validationfn(signupDto), asyncHandler(signupC));
 router.post('/login',  asyncHandler(loginC));
